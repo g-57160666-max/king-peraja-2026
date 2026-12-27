@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f11"><meta name="description" content="KING PERAJA 2026 Beyblade X Tournament — 31 Disember 2026, Pusat Aktiviti Pelajar (PAP) UMPSA Kampus Pekan. Kategori U12 dan Open.">
+<title>Photo Booth | KING PERAJA 2026</title>
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script><script src="script.js" defer></script><script src="booth.js" defer></script>
+</head>
+<body class="sub-page">
+<header class="header" id="top"><div class="navwrap">
+<a class="brand" href="index.html" aria-label="KING PERAJA 2026 halaman utama"><img class="brand-logo" src="assets/booth/king-peraja.webp" alt="Logo rasmi KING PERAJA 2026" width="76" height="60"><span>KING PERAJA<small>2026 · BEYBLADE X</small></span></a>
+<button class="menu" id="menuBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">☰</button>
+<nav id="nav" aria-label="Navigasi utama"><a href="index.html">Utama</a><a href="pertandingan.html">Pertandingan</a><a href="lokasi.html">Lokasi</a><a href="hadiah.html">Hadiah</a><a href="peserta.html">Peserta</a><a href="kedudukan.html">Kedudukan</a><a href="keputusan.html">Keputusan</a><a href="photobooth.html" aria-current="page">Photo Booth</a><a href="komuniti.html">Komuniti</a></nav>
+</div></header>
+<main><div class="page-back"><a class="button secondary small" href="index.html">Laman utama</a></div><div class="content sub-content"><section id="photobooth" class="section"><div class="heading"><p class="kicker">CAPTURE THE MOMENT</p><h2>Photo Booth KING PERAJA</h2><p>Jadikan kenangan anda di arena sebagai foto digital bertema Cyber Panther.</p></div>
+<div class="booth-layout"><div class="booth-preview"><canvas id="boothCanvas" width="1080" height="1350" aria-label="Pratonton bingkai Photo Booth KING PERAJA"></canvas></div><div class="booth-controls panel"><h3>Cipta foto anda</h3><label class="booth-label" for="photo">Gambar</label><input type="file" id="photo" accept="image/*"><p class="booth-note">Pilih gambar atau ambil gambar melalui pilihan kamera telefon anda. Foto tidak dimuat naik ke server.</p><label class="booth-label" for="boothOrientation">Orientasi bingkai</label><select id="boothOrientation"><option value="portrait">Portrait (menegak)</option><option value="landscape">Landscape (melintang)</option></select><label class="booth-label" for="boothZoom">Zum gambar</label><input type="range" id="boothZoom" min="1" max="2.5" step=".05" value="1"><p class="booth-note">Seret foto pada pratonton untuk melaras kedudukan.</p><div class="booth-buttons"><button class="button" id="boothDownload" disabled>Muat turun foto</button><button class="button secondary" id="boothShare" disabled>Kongsi foto</button><button class="button secondary" id="boothReset">Set semula</button></div><button class="text-button" id="boothFrame">Muat turun bingkai PNG kosong</button><p role="status" id="boothStatus"></p></div></div></section></div></main>
+<footer><div class="footer-inner"><div><strong>KING PERAJA 2026</strong><p>31 Disember 2026 · Pusat Aktiviti Pelajar (PAP), UMPSA Kampus Pekan</p></div><button id="share" class="button secondary">Kongsi laman web</button></div><p class="footer-note" id="shareStatus" role="status"></p></footer>
+</body></html>
