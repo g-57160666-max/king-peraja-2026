@@ -87,12 +87,9 @@ function prizes(cat){
     extra.append(rest,official);
   }
 }
-let participantCat="Semua";
-function participants(){const q=$("search").value.trim().toLocaleLowerCase();const categoryRows=config.participants.filter(x=>participantCat==="Semua"||x.category===participantCat);const rows=categoryRows.filter(x=>x.name.toLocaleLowerCase().includes(q));if(!categoryRows.length)empty($("participants"),"Senarai peserta belum diterbitkan","Sila semak kembali selepas pengesahan penganjur.");else if(!rows.length)empty($("participants"),"Tiada nama sepadan","Cuba carian atau kategori lain.");else table($("participants"),["Nama peserta","Kategori"],rows.map(x=>[x.name,x.category]))}
 function results(cat){const rows=config.results.filter(x=>x.category===cat).sort((a,b)=>a.place-b.place);if(!rows.length)empty($("results"),"Keputusan belum diumumkan","Keputusan rasmi akan dikemas kini di sini.");else table($("results"),["Kedudukan","Nama peserta"],rows.map(x=>[x.place,x.name]))}
-tabs("prizeTabs",prizes);tabs("participantTabs",cat=>{participantCat=cat;participants()});tabs("resultTabs",results);
+tabs("prizeTabs",prizes);tabs("resultTabs",results);
 if($("podium"))prizes("U12");
-if($("participants")){$("search").addEventListener("input",participants);const initial=new URLSearchParams(location.search).get("category");if(["U12","Open"].includes(initial))document.querySelector('#participantTabs button[data-cat="'+initial+'"]').click();else participants()}
 if($("results"))results("U12");
 
 $("menuBtn").addEventListener("click",()=>{const active=$("nav").classList.toggle("show");$("menuBtn").setAttribute("aria-expanded",String(active))});document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{$("nav").classList.remove("show");$("menuBtn").setAttribute("aria-expanded","false")}));

@@ -209,3 +209,25 @@ main{min-height:65vh}.page-back{max-width:var(--max);padding:23px 24px 0;margin:
 .camera-native{margin-top:9px;font-size:.82rem;min-height:40px;white-space:normal;line-height:1.3}
 [hidden]{display:none!important}
 @media(max-width:480px){.lucky-draw{width:calc(100% - 16px)}.lucky-close{font-size:13px;padding:4px 10px;min-height:40px}.camera-actions .button{flex-basis:100%}}
+
+/* Participant directory — neon arena theme, desktop and mobile. */
+.roster-panel{border-color:#a9ff394f;background:linear-gradient(150deg,#15271c,#0b1219 78%)}
+.roster-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.roster-categories button{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:100px;padding:15px;border:1px solid #53634d;border-radius:8px;background:#101a16;color:#fff;text-align:left}
+.roster-categories button::after{content:"";position:absolute;z-index:-1;inset:0;background:url("assets/booth/king-peraja.webp") right center/auto 95% no-repeat;opacity:.14}
+.roster-categories button.active{border-color:var(--lime);background:linear-gradient(120deg,#243c0e,#101a16);box-shadow:inset 0 -3px var(--lime)}
+.roster-categories strong{font-size:clamp(.94rem,2vw,1.35rem);font-weight:900;line-height:1.2;color:var(--lime)}
+.roster-categories span{font-size:.82rem;color:#dbe7d7;font-weight:700;margin-top:8px}
+.roster-tools{display:flex;gap:10px;margin-top:18px}
+.roster-tools input{flex:1;min-width:0;background:#080c10;border:1px solid #52634c;border-radius:5px;padding:12px 14px;color:white}
+.roster-tools button:disabled{opacity:.6;cursor:wait}
+.roster-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0 0;font-size:.8rem;font-weight:700;color:#b8cbb6}
+.roster-results{min-height:100px}
+.roster-table{margin-top:10px;table-layout:fixed;overflow-wrap:anywhere}
+.roster-table th{background:#203619;color:var(--lime);font-weight:900}
+.roster-table th:first-child{width:65%}
+.roster-table td{font-weight:700;text-transform:uppercase}
+.roster-table td:last-child{color:var(--lime);font-variant-numeric:tabular-nums}
+.roster-table tr:nth-child(even){background:#b4ff2408}
+.roster-note{font-size:.76rem;color:var(--muted);margin:18px 0 0}
+@media(max-width:520px){.roster-categories{gap:6px}.roster-categories button{padding:10px 8px;min-height:82px}.roster-categories strong{font-size:.9rem}.roster-categories span{font-size:.68rem}.roster-tools{flex-direction:column}.roster-tools button{width:100%}.roster-table th:first-child{width:61%}.roster-table td,.roster-table th{padding:9px 7px;font-size:.85rem}}
