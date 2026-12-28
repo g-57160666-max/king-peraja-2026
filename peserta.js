@@ -1,16 +1,15 @@
 "use strict";
 (function(){
 const SHEET_ID="1QsjUOcupOri89SmyKEAzH2rGTGJ0mv4F7RsITx4MH-g";
-const GIDS={u12:"1950531016",open:"1051496094"};
+const GIDS={s1:"1950531016",s2:"1720398925",open:"1051496094"};
 const CAPACITY=128;
 const root=document.getElementById("rosterResults");if(!root)return;
 const tabs=document.getElementById("rosterTabs"),search=document.getElementById("rosterSearch"),
 refresh=document.getElementById("rosterRefresh"),status=document.getElementById("rosterStatus"),count=document.getElementById("rosterCount"),notice=document.getElementById("rosterNotice");
 const params=new URLSearchParams(location.search);
 let selected=({OPEN:"open",S2:"s2",S1:"s1",U12:"s1"})[(params.get("category")||"").toUpperCase()]||"s1";
-let datasets={u12:null,open:null},errors={},loaded={},busy=false,sequence=0;
+let datasets={s1:null,s2:null,open:null},errors={},loaded={},busy=false,sequence=0;
 const caps=value=>String(value??"").trim().toUpperCase();
-function quantity(value){const m=String(value??"").trim().match(/^([12])(?:\D|$)/);return m?Number(m[1]):0}
 function readSheet(gid){
  return new Promise((resolve,reject)=>{
   const callback="kpRoster_"+Date.now()+"_"+(++sequence),script=document.createElement("script");
@@ -21,14 +20,14 @@ function readSheet(gid){
    clean();
    if(!response||response.status!=="ok"||!Array.isArray(response.table?.rows)){reject(new Error("Format Google Sheets tidak sah"));return}
    const get=(row,i)=>row.c?.[i]?.f??row.c?.[i]?.v;
-   const rows=response.table.rows.map(row=>({name:caps(get(row,0)),quantity:quantity(get(row,1)),code:caps(get(row,2))}))
+   const rows=response.table.rows.map(row=>({name:caps(get(row,0)),code:caps(get(row,1))}))
      .filter(row=>row.name&&row.name!=="NAMA PESERTA"&&row.name!=="NAMA");
    resolve(rows);
   };
   const url=new URL("https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq");
   url.searchParams.set("gid",gid);url.searchParams.set("headers","1");
-  // Name, slot quantity, participation code; neither the quantity text nor code is put into the public list.
-  url.searchParams.set("tq","select B,C,D");
+  // Read only names and participation codes. No emails or other columns are requested.
+  url.searchParams.set("tq","select B,D");
   url.searchParams.set("tqx","out:json;responseHandler:"+callback);
   url.searchParams.set("_",String(Date.now()));
   script.src=url.href;script.async=true;script.onerror=fail;timeout=setTimeout(fail,15000);document.head.append(script);
@@ -36,51 +35,42 @@ function readSheet(gid){
 }
 function codeParts(code){
  if(!code)return [];
- const parts=code.split(/\s*(?:[,;\n\/|+&]+)\s*(?=(?:S[12]|T)[\s-]*\d)|\s+(?=(?:S[12]|T)[\s-]*\d)/i).map(caps).filter(Boolean);
- return [...new Set(parts)];
+ return code.split(/[\s,;\/|+&]+/).map(caps).filter(Boolean);
 }
-// Aggregate by source row, not by display name: two different players can share a name.
-// A declared second slot is counted for a single identified session; do not guess its session if ambiguous.
+// Each session has its own source tab. One distinct valid participation code = one slot.
+// A blank, malformed, misplaced or duplicate code is flagged; not guessed or double-counted.
 function summarise(rows,source){
- const result={s1:{names:[],slots:0,uncertain:false},s2:{names:[],slots:0,uncertain:false},open:{names:[],slots:0,uncertain:false}};
- if(!rows)return result;
- const seen={s1:new Set(),s2:new Set(),open:new Set()};
- for(const row of rows){
+ const result={names:[],slots:0,uncertain:false};
+ const seen=new Set();
+ const pattern=source==="open"?/^T\d+$/:source==="s1"?/^S1\d+$/:/^S2\d+$/;
+ for(const row of rows||[]){
   const codes=codeParts(row.code);
-  if(source==="open"){
-   if(!codes.length&&!row.quantity){result.open.uncertain=true;continue}
-   const unique=codes.filter(c=>!seen.open.has(c));
-   if(unique.length!==codes.length)result.open.uncertain=true;
-   unique.forEach(code=>seen.open.add(code));
-   const slots=codes.length?Math.max(unique.length,row.quantity-codes.length+unique.length):row.quantity;
-   if(slots>0){result.open.names.push(row.name);result.open.slots+=slots}
-   continue;
+  if(!codes.length)result.uncertain=true;
+  let slots=0;
+  for(const code of codes){
+   if(!pattern.test(code)||seen.has(code)){result.uncertain=true;continue}
+   seen.add(code);slots++;
   }
-  const s1=codes.filter(c=>c.startsWith("S1")),s2=codes.filter(c=>c.startsWith("S2"));
-  const total=s1.length+s2.length;
-  if(!total||codes.length!==total){result.s1.uncertain=true;result.s2.uncertain=true}
-  if(s1.length&&s2.length&&row.quantity>total){result.s1.uncertain=true;result.s2.uncertain=true}
-  for(const [key,group] of [["s1",s1],["s2",s2]]){
-   if(!group.length)continue;
-   const unique=group.filter(c=>!seen[key].has(c));
-   if(unique.length!==group.length)result[key].uncertain=true;
-   unique.forEach(code=>seen[key].add(code));
-   let slots=unique.length;
-   if(total===group.length&&codes.length===total&&row.quantity>total&&unique.length===group.length)slots+=row.quantity-total;
-   if(slots>0){result[key].names.push(row.name);result[key].slots+=slots}
-  }
+  if(slots>0){result.names.push(row.name);result.slots+=slots}
  }
  return result;
 }
+function updateCapacity(key,entry){
+ const card=tabs.querySelector('button[data-cat="'+key+'"]');
+ if(!card)return;
+ const fill=card.querySelector(".capacity-fill");
+ if(!fill)return;
+ card.classList.toggle("capacity-unavailable",!entry);
+ fill.style.width=entry?Math.min(100,Math.max(0,entry.slots/CAPACITY*100))+"%":"0%";
+}
 function showStats(){
  const out={};
- for(const source of ["u12","open"]){
-  if(!datasets[source])continue;
-  const summary=summarise(datasets[source],source);
-  if(source==="u12"){out.s1=summary.s1;out.s2=summary.s2}else out.open=summary.open;
+ for(const key of ["s1","s2","open"]){
+  if(datasets[key])out[key]=summarise(datasets[key],key);
  }
  for(const key of ["s1","s2","open"]){
-  const source=key==="open"?"open":"u12",entry=out[key],registered=tabs.querySelector('[data-registration="'+key+'"]'),vacancy=tabs.querySelector('[data-vacancy="'+key+'"]');
+  const source=key,entry=out[key],registered=tabs.querySelector('[data-registration="'+key+'"]'),vacancy=tabs.querySelector('[data-vacancy="'+key+'"]');
+  updateCapacity(key,entry);
   if(!entry){registered.textContent="— / "+CAPACITY+" PENYERTAAN";vacancy.textContent=errors[source]?"DATA TIDAK TERSEDIA":"— BAKI SLOT";vacancy.classList.remove("full");continue}
   const remaining=Math.max(0,CAPACITY-entry.slots);
   registered.textContent=(entry.uncertain?"≥ ":"")+entry.slots+" / "+CAPACITY+" PENYERTAAN"+(errors[source]?" *":"");
@@ -95,7 +85,7 @@ function message(title,detail){
  const p=document.createElement("span");p.textContent=detail;card.append(h,p);root.replaceChildren(card);
 }
 function render(){
- const source=selected==="open"?"open":"u12";
+ const source=selected;
  tabs.querySelectorAll("button").forEach(b=>{const active=b.dataset.cat===selected;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))});
  const summary=showStats();
  count.textContent="";notice.hidden=true;notice.textContent="";

@@ -1,0 +1,17 @@
+/* V20: live capacity bars integrated into existing session cards. */
+.roster-categories button>.capacity-track{display:block;width:100%;height:12px;margin:8px 0 2px;border:1px solid #617263;border-radius:4px;overflow:hidden;background:#48554c}
+.roster-categories .capacity-track>.capacity-fill{display:block;width:0;height:100%;margin:0;background:linear-gradient(90deg,#83d719,var(--lime));transition:width .35s ease}
+.roster-categories button.capacity-unavailable>.capacity-track{background:repeating-linear-gradient(135deg,#26332b 0 7px,#35433a 7px 14px)}
+.roster-panel .roster-tools #rosterSearch{background:#fff;color:#111;border:1px solid #bfc7bc;caret-color:#111;color-scheme:light;font-weight:700}
+.roster-panel .roster-tools #rosterSearch::placeholder{color:#555;opacity:1}
+.roster-panel .roster-table{background:#fff;color:#111;border-radius:6px;overflow:hidden}
+.roster-panel .roster-table th,.roster-panel .roster-table td{background:#fff;color:#111;border-bottom:1px solid #d8dcd8}
+.roster-panel .roster-table th{background:#e8eee5;color:#111}
+.roster-panel .roster-table tr:nth-child(even) td{background:#f5f7f4}
+.roster-panel .roster-table td:last-child{color:#111}
+@media(max-width:520px){
+ .roster-categories button>.capacity-track{grid-column:1/-1;grid-row:3;margin:6px 0 0;height:11px}
+ .roster-categories button>.roster-vacancy{grid-column:2;grid-row:2}
+ .roster-panel .roster-tools #rosterSearch{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.roster-categories .capacity-track>.capacity-fill{transition:none}}
