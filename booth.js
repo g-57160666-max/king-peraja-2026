@@ -9,6 +9,9 @@ const drawings={};
 const files={board:"approved-frame.png",king:"king-peraja.webp",club:"peraja-bladers.webp",mabc:"mabc.webp"};
 const assets={};
 let photo=null, offX=0,offY=0,drag=null,fileURL=null,ready=false;
+const video=q("cameraVideo"),cameraPanel=q("cameraPanel"),cameraStatus=q("cameraStatus");
+let stream=null,requestId=0,facing="environment",cameraPending=false,liveRAF=0,lastDraw=0;
+const liveSource=()=>stream&&video.readyState>=2&&video.videoWidth&&video.videoHeight?video:null;
 const orientation=()=>q("boothOrientation").value;
 const selected=()=>design[orientation()];
 function line(c,points,color,width=1,glow=0){c.save();c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=width;c.strokeStyle=color;c.shadowColor=color;c.shadowBlur=glow;c.stroke();c.restore()}
@@ -56,9 +59,9 @@ function createFrame(key){
  logoHeader(x,w,d.header);
  return c;
 }
-function fit(a){const scale=Math.max(a.w/photo.width,a.h/photo.height)*Number(q("boothZoom").value),w=photo.width*scale,h=photo.height*scale;offX=Math.max(-(w-a.w)/2,Math.min((w-a.w)/2,offX));offY=Math.max(-(h-a.h)/2,Math.min((h-a.h)/2,offY));return{x:a.x+(a.w-w)/2+offX,y:a.y+(a.h-h)/2+offY,w,h}}
+function fit(a,source){const sw=source.videoWidth||source.width,sh=source.videoHeight||source.height,scale=Math.max(a.w/sw,a.h/sh)*Number(q("boothZoom").value),w=sw*scale,h=sh*scale;offX=Math.max(-(w-a.w)/2,Math.min((w-a.w)/2,offX));offY=Math.max(-(h-a.h)/2,Math.min((h-a.h)/2,offY));return{x:a.x+(a.w-w)/2+offX,y:a.y+(a.h-h)/2+offY,w,h}}
 function render(frameOnly=false){
- const key=orientation(),d=selected(),[,,w,h]=d.crop,scale=2;
+ const key=orientation(),d=selected();if(!d)return;const [,,w,h]=d.crop,scale=2;
  if(cv.width!==w*scale||cv.height!==h*scale){cv.width=w*scale;cv.height=h*scale}
  cv.parentElement.dataset.orientation=key;
  ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w,h);
@@ -68,75 +71,99 @@ function render(frameOnly=false){
   const a=d.area;
   ctx.save();ctx.beginPath();ctx.rect(a.x-17,a.y-18,a.w+34,a.h+37);ctx.clip();
   ctx.fillStyle="#14231b";ctx.fillRect(0,0,w,h);
-  if(photo){const f=fit(a);ctx.drawImage(photo,f.x,f.y,f.w,f.h)}
+  const source=liveSource()||photo;
+  if(source){const f=fit(a,source);ctx.drawImage(source,f.x,f.y,f.w,f.h)}
   else{
    ctx.fillStyle="#202e26";ctx.fillRect(a.x,a.y,a.w,a.h);
    ctx.strokeStyle="#647a63";ctx.lineWidth=1.5;ctx.setLineDash([6,8]);ctx.strokeRect(a.x+22,a.y+22,a.w-44,a.h-44);ctx.setLineDash([]);
    ctx.fillStyle="#d7e8cc";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 27px Arial";ctx.fillText("FOTO ANDA",w/2,a.y+a.h/2-8);
-   ctx.font="15px Arial";ctx.fillStyle="#b3c7b0";ctx.fillText("Pilih gambar untuk mula",w/2,a.y+a.h/2+22);
+   ctx.font="15px Arial";ctx.fillStyle="#b3c7b0";ctx.fillText("Buka kamera atau pilih gambar",w/2,a.y+a.h/2+22);
   }
   ctx.restore();
  }
  ctx.drawImage(drawings[key],0,0);
 }
 function img(name){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{assets[name]=i;res()};i.onerror=()=>rej(new Error(name));i.src="assets/booth/"+files[name]})}
-render();
-q("boothFrame").disabled=true;
-Promise.all(Object.keys(files).map(img)).then(()=>{for(const key of Object.keys(design))drawings[key]=createFrame(key);ready=true;q("boothFrame").disabled=false;if(photo){q("boothDownload").disabled=q("boothShare").disabled=false}render()}).catch(()=>{q("boothStatus").textContent="Bingkai tidak dapat dimuatkan. Sila muat semula halaman."});
-// Both gallery uploads and camera captures share the same frame editor.
-const video=q("cameraVideo"),cameraPanel=q("cameraPanel"),cameraStatus=q("cameraStatus");
-let stream=null,requestId=0,facing="environment";
+function syncControls(){
+ const chosen=!!selected(),busy=!!stream||cameraPending;
+ q("boothLayout").hidden=!chosen;
+ q("boothOrientation").disabled=busy;
+ q("cameraStart").disabled=!chosen||!ready||busy;
+ q("cameraCancel").hidden=!cameraPending;
+ q("photo").disabled=q("nativePhoto").disabled=!chosen||busy;
+ q("boothFrame").disabled=!chosen||!ready||busy;
+ q("boothDownload").disabled=q("boothShare").disabled=!chosen||!ready||!photo||busy;
+ q("cameraCapture").disabled=!ready||!liveSource();
+ q("cameraSwitch").disabled=!liveSource();
+ q("boothZoom").disabled=!chosen||(!photo&&!liveSource());
+ cameraPanel.hidden=!stream;
+ q("livePreviewNote").hidden=!stream;
+ q("boothPreview").classList.toggle("is-live",!!stream);
+}
+syncControls();
+Promise.all(Object.keys(files).map(img)).then(()=>{for(const key of Object.keys(design))drawings[key]=createFrame(key);ready=true;syncControls();render()}).catch(()=>{q("boothStatus").textContent="Bingkai tidak dapat dimuatkan. Sila muat semula halaman."});
+// Draw the camera through the exact same canvas and crop as the final photo.
+function drawLive(t=0){
+ if(!stream){liveRAF=0;return}
+ if(!lastDraw||t-lastDraw>=33){render();lastDraw=t}
+ liveRAF=requestAnimationFrame(drawLive);
+}
 function stopCamera(message="Kamera telah ditutup."){
- requestId++;
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ requestId++;cameraPending=false;
+ if(liveRAF){cancelAnimationFrame(liveRAF);liveRAF=0}lastDraw=0;
+ if(stream){const old=stream;stream=null;old.getTracks().forEach(t=>t.stop())}
  video.pause();video.srcObject=null;
- cameraPanel.hidden=true;q("cameraStop").hidden=true;q("cameraStart").disabled=false;
- q("cameraCapture").disabled=q("cameraSwitch").disabled=true;
  cameraStatus.textContent=message;
+ syncControls();render();
 }
 async function startCamera(){
+ if(!selected()||!ready||cameraPending)return;
  stopCamera("Memohon kebenaran akses kamera…");
  const id=requestId;
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
-  cameraStatus.textContent="Kamera langsung tidak disokong. Gunakan pilihan kamera telefon atau muat naik gambar.";
+  cameraStatus.textContent="Kamera langsung tidak disokong. Gunakan pilihan kamera telefon atau pilih gambar.";
   return;
  }
- q("cameraStart").disabled=true;q("cameraStop").hidden=false;
+ cameraPending=true;syncControls();
  try{
   const incoming=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}});
   if(id!==requestId){incoming.getTracks().forEach(t=>t.stop());return}
-  stream=incoming;cameraPanel.hidden=false;video.srcObject=stream;
-  await video.play();
+  stream=incoming;cameraPending=false;video.srcObject=stream;offX=offY=0;drag=null;q("boothZoom").value="1";
+  syncControls();await video.play();
   if(id!==requestId)return;
-  q("cameraCapture").disabled=!(video.videoWidth&&video.videoHeight);
-  q("cameraSwitch").disabled=false;
-  cameraStatus.textContent="Kamera aktif. Tekan Ambil gambar apabila bersedia.";
+  syncControls();
+  cameraStatus.textContent="Kamera aktif dengan bingkai pilihan. Tekan Ambil gambar apabila bersedia.";
+  drawLive();
+  if(window.matchMedia("(max-width:720px)").matches)q("boothPreview").scrollIntoView({block:"start",behavior:"auto"});
   stream.getVideoTracks().forEach(t=>t.addEventListener("ended",()=>{if(id===requestId)stopCamera("Kamera tidak lagi tersedia. Buka semula jika perlu.")},{once:true}));
  }catch(e){
   if(id!==requestId)return;
   stopCamera(e.name==="NotAllowedError"?"Akses kamera tidak dibenarkan. Benarkan kamera di tetapan pelayar atau gunakan pilihan kamera telefon.":e.name==="NotFoundError"?"Kamera tidak dijumpai. Pilih gambar atau gunakan peranti yang mempunyai kamera.":"Kamera tidak dapat dibuka. Cuba semula atau pilih gambar.");
  }
 }
-video.addEventListener("loadeddata",()=>{if(stream&&video.videoWidth&&video.videoHeight)q("cameraCapture").disabled=false});
+video.addEventListener("loadeddata",()=>{if(stream)syncControls()});
+video.addEventListener("resize",()=>{if(stream)syncControls()});
 q("cameraStart").addEventListener("click",startCamera);
 q("cameraStop").addEventListener("click",()=>stopCamera());
+q("cameraCancel").addEventListener("click",()=>stopCamera("Permintaan kamera dibatalkan."));
 q("cameraSwitch").addEventListener("click",()=>{facing=facing==="environment"?"user":"environment";startCamera()});
-function setPhoto(source){
+function setPhoto(source,preservePosition=false){
  if(fileURL){URL.revokeObjectURL(fileURL);fileURL=null}
- photo=source;offX=offY=0;drag=null;q("boothZoom").value="1";
- q("boothDownload").disabled=q("boothShare").disabled=!ready;
+ photo=source;drag=null;if(!preservePosition){offX=offY=0;q("boothZoom").value="1";}syncControls();
  q("boothStatus").textContent="Foto sedia untuk dimuat turun.";render();
 }
 q("cameraCapture").addEventListener("click",()=>{
- if(!stream||!video.videoWidth||!video.videoHeight)return;
+ if(!ready||!liveSource())return;
  const still=document.createElement("canvas");still.width=video.videoWidth;still.height=video.videoHeight;
  try{still.getContext("2d").drawImage(video,0,0,still.width,still.height)}
  catch{cameraStatus.textContent="Gambar tidak dapat diambil. Cuba sekali lagi.";return}
+ const position={x:offX,y:offY,zoom:q("boothZoom").value};
  stopCamera("Gambar telah diambil. Laraskan bingkai atau ambil gambar baharu.");
- q("photo").value=q("nativePhoto").value="";setPhoto(still);
+ offX=position.x;offY=position.y;q("boothZoom").value=position.zoom;
+ q("photo").value=q("nativePhoto").value="";setPhoto(still,true);
 });
 function loadFile(input){
- const f=input.files[0];if(!f)return;
+ const f=input.files[0];if(!selected()||!f)return;
  stopCamera("Gambar dipilih daripada peranti.");
  if(fileURL)URL.revokeObjectURL(fileURL);photo=null;offX=offY=0;
  q("boothDownload").disabled=q("boothShare").disabled=true;q("boothStatus").textContent="Memuatkan gambar…";render();
@@ -149,16 +176,16 @@ q("photo").addEventListener("change",()=>loadFile(q("photo")));
 q("nativePhoto").addEventListener("change",()=>loadFile(q("nativePhoto")));
 window.addEventListener("pagehide",()=>stopCamera());
 
-q("boothOrientation").addEventListener("change",()=>{offX=offY=0;render()});
+q("boothOrientation").addEventListener("change",()=>{if(stream||cameraPending)return;offX=offY=0;syncControls();cameraStatus.textContent="Bingkai dipilih. Buka kamera atau pilih gambar.";render()});
 q("boothZoom").addEventListener("input",()=>render());
-cv.addEventListener("pointerdown",e=>{if(!photo||!ready)return;drag={x:e.clientX,y:e.clientY,ox:offX,oy:offY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointerdown",e=>{if((!photo&&!liveSource())||!ready)return;drag={x:e.clientX,y:e.clientY,ox:offX,oy:offY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener("pointermove",e=>{if(!drag)return;const factor=selected().crop[2]/cv.getBoundingClientRect().width;offX=drag.ox+(e.clientX-drag.x)*factor;offY=drag.oy+(e.clientY-drag.y)*factor;render()});
 ["pointerup","pointercancel","lostpointercapture"].forEach(t=>cv.addEventListener(t,()=>drag=null));
-q("boothReset").onclick=()=>{stopCamera();q("nativePhoto").value="";if(fileURL)URL.revokeObjectURL(fileURL);photo=null;fileURL=null;offX=offY=0;q("photo").value="";q("boothZoom").value="1";q("boothDownload").disabled=q("boothShare").disabled=true;q("boothStatus").textContent="";render()};
+q("boothReset").onclick=()=>{stopCamera();q("nativePhoto").value="";if(fileURL)URL.revokeObjectURL(fileURL);photo=null;fileURL=null;offX=offY=0;q("photo").value="";q("boothZoom").value="1";q("boothDownload").disabled=q("boothShare").disabled=true;q("boothStatus").textContent="";syncControls();render()};
 function blob(){return new Promise(resolve=>cv.toBlob(resolve,"image/png"))}
 function save(b,name){const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download=name;a.style.display="none";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 const name=(kind)=>"KING-PERAJA-2026-"+orientation()+"-"+kind+".png";
-q("boothDownload").onclick=async()=>{if(!ready||!photo)return;const b=await blob();if(b){save(b,name("Photo"));q("boothStatus").textContent="Fail PNG sedia melalui muat turun pelayar."}else q("boothStatus").textContent="Gagal menghasilkan foto. Sila cuba semula."};
-q("boothShare").onclick=async()=>{if(!ready||!photo)return;try{const b=await blob();if(!b)return;const f=new File([b],name("Photo"),{type:"image/png"});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:"KING PERAJA 2026"});else{save(b,f.name);q("boothStatus").textContent="Foto dimuat turun untuk dikongsi secara manual."}}catch(e){if(e.name!=="AbortError")q("boothStatus").textContent="Gunakan pilihan muat turun untuk berkongsi."}};
-q("boothFrame").onclick=async()=>{if(!ready)return;render(true);const b=await blob();render();if(b){save(b,name("Frame"));q("boothStatus").textContent="Bingkai PNG sedia melalui muat turun pelayar."}else q("boothStatus").textContent="Gagal menghasilkan bingkai. Sila cuba semula."};
+q("boothDownload").onclick=async()=>{if(!ready||!photo||stream||cameraPending)return;const b=await blob();if(b){save(b,name("Photo"));q("boothStatus").textContent="Fail PNG sedia melalui muat turun pelayar."}else q("boothStatus").textContent="Gagal menghasilkan foto. Sila cuba semula."};
+q("boothShare").onclick=async()=>{if(!ready||!photo||stream||cameraPending)return;try{const b=await blob();if(!b)return;const f=new File([b],name("Photo"),{type:"image/png"});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:"KING PERAJA 2026"});else{save(b,f.name);q("boothStatus").textContent="Foto dimuat turun untuk dikongsi secara manual."}}catch(e){if(e.name!=="AbortError")q("boothStatus").textContent="Gunakan pilihan muat turun untuk berkongsi."}};
+q("boothFrame").onclick=async()=>{if(!ready||!selected()||stream||cameraPending)return;render(true);const b=await blob();render();if(b){save(b,name("Frame"));q("boothStatus").textContent="Bingkai PNG sedia melalui muat turun pelayar."}else q("boothStatus").textContent="Gagal menghasilkan bingkai. Sila cuba semula."};
 })();

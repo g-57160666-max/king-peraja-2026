@@ -1,0 +1,15 @@
+/* V21. One composited canvas for live camera and final photograph. */
+#photobooth [hidden]{display:none!important}
+.booth-choice{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px;border-color:#8ac932;max-width:100%}
+.booth-choice .booth-label{margin:0;flex:1 1 240px;font-weight:850;color:var(--lime)}
+.booth-choice select{flex:1 1 220px;min-width:0;width:100%;max-width:100%;border:1px solid #789c3f;background:#101915;color:white;border-radius:6px;padding:13px;font:inherit;font-weight:700}
+#boothPreview{scroll-margin-top:88px;min-width:0}
+#boothPreview .camera-panel{position:relative;border:0;background:transparent;margin:10px 0 0;padding:0}
+#cameraVideo{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;overflow:hidden;max-height:1px!important;margin:0!important}
+#boothPreview .camera-actions{gap:7px}
+#boothPreview .camera-actions .button{flex:1 1 110px;font-size:.84rem;min-height:44px;padding:10px 9px}
+#livePreviewNote{font-size:.78rem;text-align:center;margin:8px 0 0;color:#d8e8cf}
+#boothPreview.is-live{border-color:var(--lime)}
+#boothPreview.is-live canvas{cursor:grab}
+.booth-controls .camera-native:has(+ input:disabled){opacity:.5;pointer-events:none}
+@media(max-width:720px){.booth-choice{padding:14px}.booth-choice .booth-label{flex-basis:100%}.booth-choice select{flex-basis:100%;font-size:16px}.booth-preview[data-orientation="portrait"].is-live{max-width:min(100%,calc((100svh - 155px)*.713))}.booth-preview[data-orientation="landscape"].is-live{max-width:100%}#boothPreview .camera-actions .button{flex:1 1 100px}#boothPreview .camera-actions{flex-wrap:wrap}}
