@@ -191,3 +191,21 @@ main{min-height:65vh}.page-back{max-width:var(--max);padding:23px 24px 0;margin:
 /* Responsive QA fixes: prevent the decorative carbon backdrop from causing
    horizontal scrolling on compact viewport sizes. */
 @media(max-width:720px){.home-page .home-topics::before{inset-inline:0}.home-page .countdown-wrap{max-width:calc(100% - 24px)}}
+
+/* Golden Ticket: welcome announcement at first entry of a browser tab. */
+.lucky-draw{border:0;padding:0;background:transparent;color:#fff;width:min(900px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 30px);overflow:visible;margin:auto}
+.lucky-draw::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
+.lucky-content{position:relative;padding-top:26px;max-height:calc(100dvh - 30px);display:flex;align-items:center;justify-content:center}
+.lucky-content img{display:block;width:100%;height:auto;max-height:calc(100dvh - 56px);object-fit:contain;filter:drop-shadow(0 12px 35px #0009)}
+.lucky-close{position:absolute;right:0;top:0;z-index:2;min-height:44px;padding:6px 13px;display:flex;align-items:center;gap:8px;border:2px solid #f5cf58;border-radius:24px;background:#1c1404;color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px #0008}
+.lucky-close span:first-child{font-size:25px;line-height:1}
+.lucky-close:focus-visible,.lucky-open:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.lucky-open{background:linear-gradient(120deg,#b17a04,#ffe291,#dca52c);color:#201602;border-color:#f1cf68}
+.qualification-note{color:#c9f68c;font-size:.87rem}
+.camera-actions{display:flex;flex-wrap:wrap;gap:8px}
+.camera-actions .button{flex:1 1 130px}
+.camera-panel{margin:10px 0;border:1px solid #466534;border-radius:10px;padding:8px;background:#070b09}
+.camera-panel video{display:block;max-width:100%;width:100%;max-height:44vh;object-fit:contain;background:#000;border-radius:6px;margin-bottom:8px}
+.camera-native{margin-top:9px;font-size:.82rem;min-height:40px;white-space:normal;line-height:1.3}
+[hidden]{display:none!important}
+@media(max-width:480px){.lucky-draw{width:calc(100% - 16px)}.lucky-close{font-size:13px;padding:4px 10px;min-height:40px}.camera-actions .button{flex-basis:100%}}

@@ -1,3 +1,3 @@
 # KING PERAJA 2026
 
-Static tournament website. GitHub Pages: select Deploy from a branch, main, / (root). All files and assets should be at the repository root. Challonge links can be updated later.
+GitHub Pages static website. Upload the contents (not the containing directory). To retain existing /peraja%20web/ URL, upload inside the existing peraja web directory. To publish from root, place index.html, all sibling HTML/JS/CSS and assets directly at repository root. Do not remove assets. Camera requires HTTPS and user permission.

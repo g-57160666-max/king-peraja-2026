@@ -83,13 +83,78 @@ function img(name){return new Promise((res,rej)=>{const i=new Image();i.onload=(
 render();
 q("boothFrame").disabled=true;
 Promise.all(Object.keys(files).map(img)).then(()=>{for(const key of Object.keys(design))drawings[key]=createFrame(key);ready=true;q("boothFrame").disabled=false;if(photo){q("boothDownload").disabled=q("boothShare").disabled=false}render()}).catch(()=>{q("boothStatus").textContent="Bingkai tidak dapat dimuatkan. Sila muat semula halaman."});
-q("photo").addEventListener("change",()=>{const f=q("photo").files[0];if(!f)return;if(fileURL)URL.revokeObjectURL(fileURL);photo=null;offX=offY=0;q("boothDownload").disabled=q("boothShare").disabled=true;q("boothStatus").textContent="Memuatkan gambar…";render();const selectedURL=URL.createObjectURL(f);fileURL=selectedURL;const i=new Image();i.onload=()=>{if(fileURL!==selectedURL)return;photo=i;q("boothZoom").value="1";q("boothDownload").disabled=q("boothShare").disabled=!ready;q("boothStatus").textContent="Foto sedia untuk dimuat turun.";render()};i.onerror=()=>{if(fileURL!==selectedURL)return;URL.revokeObjectURL(selectedURL);fileURL=null;q("photo").value="";q("boothStatus").textContent="Format foto tidak dapat dibaca. Cuba JPG atau PNG.";render()};i.src=selectedURL});
+// Both gallery uploads and camera captures share the same frame editor.
+const video=q("cameraVideo"),cameraPanel=q("cameraPanel"),cameraStatus=q("cameraStatus");
+let stream=null,requestId=0,facing="environment";
+function stopCamera(message="Kamera telah ditutup."){
+ requestId++;
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ video.pause();video.srcObject=null;
+ cameraPanel.hidden=true;q("cameraStop").hidden=true;q("cameraStart").disabled=false;
+ q("cameraCapture").disabled=q("cameraSwitch").disabled=true;
+ cameraStatus.textContent=message;
+}
+async function startCamera(){
+ stopCamera("Memohon kebenaran akses kamera…");
+ const id=requestId;
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+  cameraStatus.textContent="Kamera langsung tidak disokong. Gunakan pilihan kamera telefon atau muat naik gambar.";
+  return;
+ }
+ q("cameraStart").disabled=true;q("cameraStop").hidden=false;
+ try{
+  const incoming=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}});
+  if(id!==requestId){incoming.getTracks().forEach(t=>t.stop());return}
+  stream=incoming;cameraPanel.hidden=false;video.srcObject=stream;
+  await video.play();
+  if(id!==requestId)return;
+  q("cameraCapture").disabled=!(video.videoWidth&&video.videoHeight);
+  q("cameraSwitch").disabled=false;
+  cameraStatus.textContent="Kamera aktif. Tekan Ambil gambar apabila bersedia.";
+  stream.getVideoTracks().forEach(t=>t.addEventListener("ended",()=>{if(id===requestId)stopCamera("Kamera tidak lagi tersedia. Buka semula jika perlu.")},{once:true}));
+ }catch(e){
+  if(id!==requestId)return;
+  stopCamera(e.name==="NotAllowedError"?"Akses kamera tidak dibenarkan. Benarkan kamera di tetapan pelayar atau gunakan pilihan kamera telefon.":e.name==="NotFoundError"?"Kamera tidak dijumpai. Pilih gambar atau gunakan peranti yang mempunyai kamera.":"Kamera tidak dapat dibuka. Cuba semula atau pilih gambar.");
+ }
+}
+video.addEventListener("loadeddata",()=>{if(stream&&video.videoWidth&&video.videoHeight)q("cameraCapture").disabled=false});
+q("cameraStart").addEventListener("click",startCamera);
+q("cameraStop").addEventListener("click",()=>stopCamera());
+q("cameraSwitch").addEventListener("click",()=>{facing=facing==="environment"?"user":"environment";startCamera()});
+function setPhoto(source){
+ if(fileURL){URL.revokeObjectURL(fileURL);fileURL=null}
+ photo=source;offX=offY=0;drag=null;q("boothZoom").value="1";
+ q("boothDownload").disabled=q("boothShare").disabled=!ready;
+ q("boothStatus").textContent="Foto sedia untuk dimuat turun.";render();
+}
+q("cameraCapture").addEventListener("click",()=>{
+ if(!stream||!video.videoWidth||!video.videoHeight)return;
+ const still=document.createElement("canvas");still.width=video.videoWidth;still.height=video.videoHeight;
+ try{still.getContext("2d").drawImage(video,0,0,still.width,still.height)}
+ catch{cameraStatus.textContent="Gambar tidak dapat diambil. Cuba sekali lagi.";return}
+ stopCamera("Gambar telah diambil. Laraskan bingkai atau ambil gambar baharu.");
+ q("photo").value=q("nativePhoto").value="";setPhoto(still);
+});
+function loadFile(input){
+ const f=input.files[0];if(!f)return;
+ stopCamera("Gambar dipilih daripada peranti.");
+ if(fileURL)URL.revokeObjectURL(fileURL);photo=null;offX=offY=0;
+ q("boothDownload").disabled=q("boothShare").disabled=true;q("boothStatus").textContent="Memuatkan gambar…";render();
+ const selectedURL=URL.createObjectURL(f);fileURL=selectedURL;const i=new Image();
+ i.onload=()=>{if(fileURL!==selectedURL)return;setPhoto(i)};
+ i.onerror=()=>{if(fileURL!==selectedURL)return;URL.revokeObjectURL(selectedURL);fileURL=null;input.value="";q("boothStatus").textContent="Format foto tidak dapat dibaca. Cuba JPG atau PNG.";render()};
+ i.src=selectedURL;
+}
+q("photo").addEventListener("change",()=>loadFile(q("photo")));
+q("nativePhoto").addEventListener("change",()=>loadFile(q("nativePhoto")));
+window.addEventListener("pagehide",()=>stopCamera());
+
 q("boothOrientation").addEventListener("change",()=>{offX=offY=0;render()});
 q("boothZoom").addEventListener("input",()=>render());
 cv.addEventListener("pointerdown",e=>{if(!photo||!ready)return;drag={x:e.clientX,y:e.clientY,ox:offX,oy:offY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener("pointermove",e=>{if(!drag)return;const factor=selected().crop[2]/cv.getBoundingClientRect().width;offX=drag.ox+(e.clientX-drag.x)*factor;offY=drag.oy+(e.clientY-drag.y)*factor;render()});
 ["pointerup","pointercancel","lostpointercapture"].forEach(t=>cv.addEventListener(t,()=>drag=null));
-q("boothReset").onclick=()=>{if(fileURL)URL.revokeObjectURL(fileURL);photo=null;fileURL=null;offX=offY=0;q("photo").value="";q("boothZoom").value="1";q("boothDownload").disabled=q("boothShare").disabled=true;q("boothStatus").textContent="";render()};
+q("boothReset").onclick=()=>{stopCamera();q("nativePhoto").value="";if(fileURL)URL.revokeObjectURL(fileURL);photo=null;fileURL=null;offX=offY=0;q("photo").value="";q("boothZoom").value="1";q("boothDownload").disabled=q("boothShare").disabled=true;q("boothStatus").textContent="";render()};
 function blob(){return new Promise(resolve=>cv.toBlob(resolve,"image/png"))}
 function save(b,name){const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download=name;a.style.display="none";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 const name=(kind)=>"KING-PERAJA-2026-"+orientation()+"-"+kind+".png";

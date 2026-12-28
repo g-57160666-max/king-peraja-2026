@@ -110,3 +110,17 @@ for(const mount of document.querySelectorAll("[data-challonge]")){
   mount.replaceChildren(link);
  }catch{}
 }
+
+// Show the approved Golden Ticket on entry, once per browser tab session.
+const lucky=$("luckyDraw");
+if(lucky){
+ const show=()=>{if(!lucky.open){lucky.showModal();$("luckyClose").focus()}};
+ const close=()=>{if(lucky.open)lucky.close()};
+ $("luckyClose").addEventListener("click",close);
+ $("luckyOpen").addEventListener("click",show);
+ lucky.addEventListener("click",e=>{if(e.target===lucky)close()});
+ lucky.addEventListener("close",()=>{$("luckyOpen").focus({preventScroll:true})});
+ const image=lucky.querySelector("img");
+ function welcome(){try{if(sessionStorage.getItem("kingPerajaLuckyDrawSeen"))return;sessionStorage.setItem("kingPerajaLuckyDrawSeen","1")}catch{}show()}
+ if(image.complete&&image.naturalWidth>0)welcome();else image.addEventListener("load",welcome,{once:true});
+}
