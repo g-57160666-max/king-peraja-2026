@@ -231,3 +231,25 @@ main{min-height:65vh}.page-back{max-width:var(--max);padding:23px 24px 0;margin:
 .roster-table tr:nth-child(even){background:#b4ff2408}
 .roster-note{font-size:.76rem;color:var(--muted);margin:18px 0 0}
 @media(max-width:520px){.roster-categories{gap:6px}.roster-categories button{padding:10px 8px;min-height:82px}.roster-categories strong{font-size:.9rem}.roster-categories span{font-size:.68rem}.roster-tools{flex-direction:column}.roster-tools button{width:100%}.roster-table th:first-child{width:61%}.roster-table td,.roster-table th{padding:9px 7px;font-size:.85rem}}
+
+/* Two-ticket Lucky Draw modal; controls stay visible on narrow screens. */
+.lucky-content{flex-direction:column;gap:8px;padding-top:28px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+.lucky-visual{width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.lucky-visual img{width:100%;max-height:calc(100vh - 116px);max-height:calc(100dvh - 116px);height:auto;object-fit:contain}
+.lucky-visual img[hidden]{display:none!important}
+.lucky-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#101511f2;border:1px solid #c3c9c6;border-radius:8px;padding:5px 12px;min-height:44px;width:max-content;max-width:100%}
+.lucky-controls button{border:1px solid #828985;background:#1f2723;color:#fff;border-radius:5px;min-width:36px;min-height:36px;font-weight:850;line-height:1.1}
+.lucky-controls button:first-child,.lucky-controls button:nth-of-type(2){font-size:24px}
+.lucky-controls span{color:#efefef;font-size:.82rem;font-weight:800;letter-spacing:.04em}
+.lucky-controls #luckyPause{font-size:.7rem;padding:0 8px;min-width:55px}
+.lucky-draw[open]{position:fixed;inset:0;z-index:100}
+@media(max-width:480px){.lucky-controls{gap:6px;padding:4px 6px}.lucky-controls span{font-size:.72rem}.lucky-controls button{min-width:32px;min-height:34px}}
+/* Session capacity and roster names only. */
+.roster-categories button{min-height:145px}
+.roster-categories .roster-registration{margin-top:12px;color:#fff;font-size:.9rem;font-weight:850}
+.roster-categories .roster-vacancy{color:var(--lime);margin-top:3px;font-size:.76rem;font-weight:800}
+.roster-categories .roster-vacancy.full{color:#ffb4a5}
+.roster-table th:first-child{width:100%}
+.roster-table td:last-child{color:var(--text);font-variant-numeric:normal}
+.roster-alert{color:#ffde9b;background:#372b16;border-left:3px solid #f0b84d;padding:10px 12px;margin:15px 0 0;font-size:.82rem}
+@media(max-width:520px){.roster-categories{grid-template-columns:1fr}.roster-categories button{min-height:105px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:9px;padding:12px}.roster-categories button strong{font-size:1.05rem}.roster-categories button>span:nth-child(2){margin:0;text-align:right}.roster-categories .roster-registration{margin-top:6px;font-size:.78rem}.roster-categories .roster-vacancy{margin-top:6px;text-align:right;font-size:.74rem}.roster-table th:first-child{width:100%}}

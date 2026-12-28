@@ -108,16 +108,36 @@ for(const mount of document.querySelectorAll("[data-challonge]")){
  }catch{}
 }
 
-// Show the approved Golden Ticket on entry, once per browser tab session.
+// One modal, two tickets; open immediately and rotate every three seconds.
 const lucky=$("luckyDraw");
 if(lucky){
- const show=()=>{if(!lucky.open){lucky.showModal();$("luckyClose").focus()}};
- const close=()=>{if(lucky.open)lucky.close()};
- $("luckyClose").addEventListener("click",close);
+ const tickets=Array.from(lucky.querySelectorAll("[data-ticket]"));
+ const label=$("luckyLabel"),pause=$("luckyPause"),closeButton=$("luckyClose");
+ const titles=["GOLDEN TICKET","SILVER TICKET"];
+ let active=0,paused=false,timer=null;
+ const isOpen=()=>lucky.hasAttribute("open");
+ function stop(){if(timer!==null){clearInterval(timer);timer=null}}
+ function schedule(){stop();if(isOpen()&&!paused&&document.visibilityState!=="hidden")timer=setInterval(()=>select(active+1),3000)}
+ function select(i){active=(i+tickets.length)%tickets.length;tickets.forEach((img,n)=>{img.hidden=n!==active});label.textContent=titles[active]+" · "+(active+1)+"/"+tickets.length}
+ function setPaused(value){paused=value;pause.textContent=paused?"SAMBUNG":"JEDA";pause.setAttribute("aria-pressed",String(paused));pause.setAttribute("aria-label",paused?"Sambung pertukaran automatik":"Jeda pertukaran automatik");schedule()}
+ function show(){
+  if(isOpen())return;
+  select(0);
+  try{if(typeof lucky.showModal==="function")lucky.showModal();else lucky.setAttribute("open","")}catch{lucky.setAttribute("open","")}
+  setPaused(false);closeButton.focus();
+ }
+ function afterClose(){stop();$("luckyOpen").focus({preventScroll:true})}
+ function close(){if(!isOpen())return;if(typeof lucky.close==="function")lucky.close();else {lucky.removeAttribute("open");afterClose()}}
+ closeButton.addEventListener("click",close);
  $("luckyOpen").addEventListener("click",show);
+ $("luckyPrev").addEventListener("click",()=>{select(active-1);schedule()});
+ $("luckyNext").addEventListener("click",()=>{select(active+1);schedule()});
+ pause.addEventListener("click",()=>setPaused(!paused));
  lucky.addEventListener("click",e=>{if(e.target===lucky)close()});
- lucky.addEventListener("close",()=>{$("luckyOpen").focus({preventScroll:true})});
- const image=lucky.querySelector("img");
- function welcome(){try{if(sessionStorage.getItem("kingPerajaLuckyDrawSeen"))return;sessionStorage.setItem("kingPerajaLuckyDrawSeen","1")}catch{}show()}
- if(image.complete&&image.naturalWidth>0)welcome();else image.addEventListener("load",welcome,{once:true});
+ lucky.addEventListener("cancel",e=>{e.preventDefault();close()});
+ lucky.addEventListener("close",afterClose);
+ document.addEventListener("visibilitychange",schedule);
+ // Do not block the modal on an image load event, including cached or slow images.
+ function welcome(){try{if(sessionStorage.getItem("kingPerajaLuckyDrawV16"))return;sessionStorage.setItem("kingPerajaLuckyDrawV16","1")}catch{}show()}
+ welcome();
 }

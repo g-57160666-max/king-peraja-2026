@@ -4,14 +4,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0f11"><meta name="description" content="KING PERAJA 2026 Beyblade X Tournament — 31 Disember 2026, Pusat Aktiviti Pelajar (PAP) UMPSA Kampus Pekan. Kategori U12 dan Open.">
 <title>Beyblade X Tournament | KING PERAJA 2026</title>
-<link rel="stylesheet" href="style.css">
-<script src="data.js" defer></script><script src="script.js" defer></script>
+<link rel="stylesheet" href="style.css?v=16">
+<script src="data.js" defer></script><script src="script.js?v=17" defer></script>
 </head>
 <body class="home-page">
 <dialog id="luckyDraw" class="lucky-draw" aria-label="Lucky Draw KING PERAJA 2026">
   <div class="lucky-content">
-    <button type="button" id="luckyClose" class="lucky-close" aria-label="Tutup pop-up Lucky Draw"><span aria-hidden="true">×</span><span>Close</span></button>
-    <img src="assets/lucky-draw/golden-ticket.png" width="1536" height="1024" alt="Lucky Draw KING PERAJA 2026 khas untuk peserta kejohanan: HABIB Gold Wafer Panther Edition.">
+    <button type="button" id="luckyClose" class="lucky-close" aria-label="Tutup pop-up Lucky Draw"><span aria-hidden="true">×</span><span>Tutup</span></button>
+    <div class="lucky-visual" id="luckyVisual">
+      <img data-ticket="gold" src="assets/lucky-draw/golden-ticket.png" width="1536" height="1024" alt="Golden Ticket — HABIB Gold Wafer Panther Edition.">
+      <img data-ticket="silver" src="assets/lucky-draw/silver-ticket.png" width="1536" height="1024" alt="Silver Ticket — 2D1N TimurBay Seafront Residence." hidden>
+    </div>
+    <div class="lucky-controls" role="group" aria-label="Kawalan tiket Lucky Draw">
+      <button type="button" id="luckyPrev" aria-label="Tiket sebelum">‹</button>
+      <span id="luckyLabel" aria-live="off">GOLDEN TICKET · 1/2</span>
+      <button type="button" id="luckyNext" aria-label="Tiket seterusnya">›</button>
+      <button type="button" id="luckyPause" aria-label="Jeda pertukaran automatik" aria-pressed="false">JEDA</button>
+    </div>
   </div>
 </dialog>
 <header class="header" id="top"><div class="navwrap">

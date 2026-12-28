@@ -1,12 +1,16 @@
-# KING PERAJA 2026
+# KING PERAJA 2026 — V17
+GitHub Pages static website.
 
-GitHub Pages static website. Upload the contents (not the containing directory). To retain existing /peraja%20web/ URL, upload inside the existing peraja web directory. To publish from root, place index.html, all sibling HTML/JS/CSS and assets directly at repository root. Do not remove assets. Camera requires HTTPS and user permission.
+CHANGES
+- Golden Ticket and Silver Ticket rotate automatically every three seconds within a single modal. Opens once per browser-tab session, can be reopened by Lucky Draw button, closed by button/Escape/backdrop, and manually navigated or paused.
+- Participant page displays uppercase names only, with name search and 60-second auto-refresh.
+- Live entry counts from organiser's U12 and OPEN Google Sheets tabs. S1 and S2 are classified using the existing participation code. Capacity 128 per session, remaining is capacity minus registered slots, clamped to zero. The code is read only to classify and calculate slots; it is not rendered or used as a search field. Multiple slots per registration may yield one displayed name. Unclassifiable rows or duplicate codes trigger a caution. No changes to any spreadsheet cells or access settings.
+- The source Google Sheet remains viewable to those with its link; hiding codes in the front-end is not equivalent to restricting source access.
+- Live browser test completed: both images loaded and automatic rotation, manual navigation, closing and reopening worked. Roster read from both tabs, each category switched correctly, list was one uppercase name column.
+- Retains event schedule, assets, location, countdown, photobooth and other subpages.
 
-V15 — SENARAI PESERTA
-- peserta.html reads the organiser's existing OPEN and U12 Google Sheets tabs, using Google Visualization read-only query (B=name, D=participation code).
-- No Google Sheets cells or sharing settings are changed. Website only renders the name and participation code in uppercase.
-- U12 code prefix S1 / S2 determines session; OPEN uses OPEN tab. Multiple recognised code entries in a cell are shown individually.
-- Search, manual refresh, automatic refetch every minute while visible, last successful fetch time, error state. No locally embedded real participant names.
-- For GitHub Pages, upload these four files to the same folder as the existing website: peserta.html, peserta.js, script.js, style.css. Full package contains existing assets, too. Retain your existing data.js if you have since filled in the Challonge URLs.
-- Confirm publication consent for under-12 participants and that participation codes may be published.
-- Google Sheet must remain viewable without login. If the source structure or sharing changes, check the two required columns. Live endpoint could not be verified in this environment; test after uploading.
+GITHUB PAGES UPDATE
+1. Extract this archive.
+2. If the previous website works, upload/replace ONLY index.html, peserta.html, peserta.js, script.js and style.css in the same folder as index.html. Also upload assets/lucky-draw/silver-ticket.png inside the existing assets/lucky-draw folder (keep golden-ticket.png).
+3. If a full install is required, upload contents of the archive, not its enclosing folder. Do not delete existing assets. If you have added Challonge URLs to data.js, retain your existing data.js rather than overwriting it.
+4. Commit changes and let GitHub Pages deploy. Open the website and test the Lucky Draw button and Peserta menu. Camera requires HTTPS and user permission.
