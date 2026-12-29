@@ -2,8 +2,8 @@
 window.TOURNAMENT = {
   // First scheduled session: U12 Session 1, 10 AM Malaysia time.
   countdownTo: "2026-12-31T10:00:00+08:00",
-  // Awaiting the four official links from the organiser.
-  challonge: { u12s1: "", u12s2: "", u12final: "", open: "" },
+  // Four official links supplied by the organiser.
+  challonge: { u12s1: "https://challonge.com/Sesi1U12King2026", u12s2: "https://challonge.com/Sesi2U12King2026", u12final: "https://challonge.com/FinalU12King2026", open: "https://challonge.com/OpenKingPeraja2026" },
   participants: [],
   // Example structure (not published): { name: "Name", category: "U12" }
   results: [],

@@ -96,7 +96,7 @@ $("menuBtn").addEventListener("click",()=>{const active=$("nav").classList.toggl
 $("calendar")?.addEventListener("click",()=>{const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KING PERAJA//Tournament//MS","BEGIN:VEVENT","UID:king-peraja-2026@tournament","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:20261231","DTEND;VALUE=DATE:20270101","SUMMARY:KING PERAJA 2026 Beyblade X Tournament","LOCATION:Pusat Aktiviti Pelajar (PAP) UMPSA Kampus Pekan\\, Pahang","END:VEVENT","END:VCALENDAR",""].join("\r\n");const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="KING-PERAJA-2026.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("share").addEventListener("click",async()=>{try{if(navigator.share){await navigator.share({title:"KING PERAJA 2026",url:location.href});return}if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$("shareStatus").textContent="Pautan telah disalin.";return}}catch(e){if(e.name==="AbortError")return}$("shareStatus").textContent="Salin pautan daripada bar alamat pelayar untuk dikongsi."});
 
-// Four official Challonge links will be supplied by the organiser.
+// Four official Challonge links supplied by the organiser.
 for(const mount of document.querySelectorAll("[data-challonge]")){
  const value=config.challonge?.[mount.dataset.challonge];
  if(!value)continue;
@@ -108,12 +108,12 @@ for(const mount of document.querySelectorAll("[data-challonge]")){
  }catch{}
 }
 
-// One modal, two tickets; open immediately and rotate every three seconds.
+// One modal, three tickets; open immediately and rotate every three seconds.
 const lucky=$("luckyDraw");
 if(lucky){
  const tickets=Array.from(lucky.querySelectorAll("[data-ticket]"));
  const label=$("luckyLabel"),pause=$("luckyPause"),closeButton=$("luckyClose");
- const titles=["GOLDEN TICKET","SILVER TICKET"];
+ const titles=["GOLDEN TICKET","SILVER TICKET","EMERALD TICKET"];
  let active=0,paused=false,timer=null;
  const isOpen=()=>lucky.hasAttribute("open");
  function stop(){if(timer!==null){clearInterval(timer);timer=null}}
@@ -138,6 +138,6 @@ if(lucky){
  lucky.addEventListener("close",afterClose);
  document.addEventListener("visibilitychange",schedule);
  // Do not block the modal on an image load event, including cached or slow images.
- function welcome(){try{if(sessionStorage.getItem("kingPerajaLuckyDrawV16"))return;sessionStorage.setItem("kingPerajaLuckyDrawV16","1")}catch{}show()}
+ function welcome(){try{if(sessionStorage.getItem("kingPerajaLuckyDrawV26"))return;sessionStorage.setItem("kingPerajaLuckyDrawV26","1")}catch{}show()}
  welcome();
 }
