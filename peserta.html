@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0f11"><meta name="description" content="KING PERAJA 2026 Beyblade X Tournament — 31 Disember 2026, Pusat Aktiviti Pelajar (PAP) UMPSA Kampus Pekan. Kategori U12 dan Open.">
 <title>Senarai peserta | KING PERAJA 2026</title>
-<link rel="stylesheet" href="style.css?v=16"><link rel="stylesheet" href="roster-capacity.css?v=24">
-<script src="data.js" defer></script><script src="script.js?v=16" defer></script><script src="peserta.js?v=20" defer></script><script src="roster-lookup.js?v=24" defer></script>
+<link rel="stylesheet" href="style.css?v=16"><link rel="stylesheet" href="roster-capacity.css?v=25">
+<script src="data.js" defer></script><script src="script.js?v=16" defer></script><script src="peserta.js?v=25" defer></script><script src="roster-lookup.js?v=25" defer></script>
 </head>
 <body class="sub-page">
 <header class="header" id="top"><div class="navwrap">
@@ -14,7 +14,7 @@
 <nav id="nav" aria-label="Navigasi utama"><a href="index.html">Utama</a><a href="pertandingan.html">Pertandingan</a><a href="lokasi.html">Lokasi</a><a href="hadiah.html">Hadiah</a><a href="peserta.html" aria-current="page">Peserta</a><a href="kedudukan.html">Kedudukan</a><a href="keputusan.html">Keputusan</a><a href="photobooth.html">Photo Booth</a><a href="komuniti.html">Komuniti</a></nav>
 </div></header>
 <main><div class="page-back"><a class="button secondary small" href="index.html">Laman utama</a></div><div class="content sub-content"><section id="peserta" class="section">
-<div class="heading"><p class="kicker">THE BLADERS</p><h2>SENARAI PESERTA</h2><p>SEMAK NAMA PESERTA DAN BAKI PENYERTAAN MENGIKUT SESI.</p></div>
+<div class="heading"><p class="kicker">THE BLADERS</p><h2>SENARAI PESERTA</h2><p>SEMAK KOD PENYERTAAN MELALUI E-MEL BERDAFTAR DAN BAKI SLOT MENGIKUT SESI.</p></div>
 <div class="panel roster-panel">
 <div class="roster-categories" id="rosterTabs" role="group" aria-label="Tapis sesi peserta">
 <button type="button" data-cat="s1" aria-pressed="true" class="active"><strong>U12 · SESI 1</strong><span>10.00 PAGI</span><span class="roster-registration" data-registration="s1">— / 128 PENYERTAAN</span><span class="capacity-track" aria-hidden="true"><span class="capacity-fill"></span></span><span class="roster-vacancy" data-vacancy="s1">— BAKI SLOT</span></button>
@@ -29,12 +29,11 @@
 <input type="email" id="codeEmail" placeholder="ALAMAT E-MEL BERDAFTAR" required maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false">
 <button type="submit" id="codeLookupSubmit" class="button">CARI KOD</button>
 </form>
-<p class="code-lookup-note">Carian menggunakan padanan e-mel penuh dalam Google Sheets penganjur. E-mel tidak disenaraikan dalam hasil carian.</p>
+<p class="code-lookup-note">Nama dan kod hanya dipaparkan jika alamat e-mel berdaftar sepadan sepenuhnya.</p>
 <div id="codeLookupResults" aria-live="polite" role="status" hidden></div>
 </section>
-<div class="roster-tools"><input type="search" id="rosterSearch" placeholder="CARI NAMA PESERTA..." aria-label="Cari nama peserta" autocomplete="off"><button type="button" id="rosterRefresh" class="button secondary small">MUAT SEMULA</button></div>
-<div class="roster-meta"><span id="rosterStatus" role="status">MEMUATKAN SENARAI PESERTA...</span><span id="rosterCount"></span></div>
-<div id="rosterResults" class="roster-results" aria-live="polite"></div>
+<div class="roster-tools"><button type="button" id="rosterRefresh" class="button secondary small">MUAT SEMULA</button></div>
+<div class="roster-meta"><span id="rosterStatus" role="status">MEMUATKAN KAPASITI PENYERTAAN...</span></div>
 <p id="rosterNotice" class="roster-alert" role="status" hidden></p><p class="roster-note">HAD KAPASITI: 128 PENYERTAAN SETIAP SESI. KIRAAN MENGIKUT SLOT, BUKAN BILANGAN NAMA. SUMBER: GOOGLE SHEETS PENGANJUR.</p>
 </div></section></div></main>
 <footer><div class="footer-inner"><div><strong>KING PERAJA 2026</strong><p>31 Disember 2026 · Pusat Aktiviti Pelajar (PAP), UMPSA Kampus Pekan</p></div><button id="share" class="button secondary">Kongsi laman web</button></div><p class="footer-note" id="shareStatus" role="status"></p></footer>

@@ -2,21 +2,13 @@
 .roster-categories button>.capacity-track{display:block;width:100%;height:12px;margin:8px 0 2px;border:1px solid #617263;border-radius:4px;overflow:hidden;background:#48554c}
 .roster-categories .capacity-track>.capacity-fill{display:block;width:0;height:100%;margin:0;background:linear-gradient(90deg,#83d719,var(--lime));transition:width .35s ease}
 .roster-categories button.capacity-unavailable>.capacity-track{background:repeating-linear-gradient(135deg,#26332b 0 7px,#35433a 7px 14px)}
-.roster-panel .roster-tools #rosterSearch{background:#fff;color:#111;border:1px solid #bfc7bc;caret-color:#111;color-scheme:light;font-weight:700}
-.roster-panel .roster-tools #rosterSearch::placeholder{color:#555;opacity:1}
-.roster-panel .roster-table{background:#fff;color:#111;border-radius:6px;overflow:hidden}
-.roster-panel .roster-table th,.roster-panel .roster-table td{background:#fff;color:#111;border-bottom:1px solid #d8dcd8}
-.roster-panel .roster-table th{background:#e8eee5;color:#111}
-.roster-panel .roster-table tr:nth-child(even) td{background:#f5f7f4}
-.roster-panel .roster-table td:last-child{color:#111}
 @media(max-width:520px){
  .roster-categories button>.capacity-track{grid-column:1/-1;grid-row:3;margin:6px 0 0;height:11px}
  .roster-categories button>.roster-vacancy{grid-column:2;grid-row:2}
- .roster-panel .roster-tools #rosterSearch{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.roster-categories .capacity-track>.capacity-fill{transition:none}}
 
-/* V23: opt-in exact email lookup, separate from the public name search. */
+/* V23: opt-in exact email lookup, only after a registered email match. */
 .code-lookup{margin:18px 0 20px;padding:18px;border:1px solid #9bd42d80;border-radius:9px;background:#0c1610;min-width:0}
 .code-lookup h3{margin:0 0 6px;color:var(--lime);font-size:1.1rem;font-weight:900}
 .code-lookup p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
@@ -41,3 +33,5 @@
 #codeLookupResults .code-lookup-session{font-size:.74rem;font-weight:650;color:#c6d9bc;letter-spacing:.02em}
 #codeLookupResults li b{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:360px){#codeLookupResults li{padding:9px}#codeLookupResults .code-lookup-identity{flex-basis:115px}}
+/* V25: refresh without a public name-search input. */
+.roster-panel .roster-tools{justify-content:flex-end}
