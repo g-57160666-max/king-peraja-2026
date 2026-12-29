@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0f11"><meta name="description" content="KING PERAJA 2026 Beyblade X Tournament — 31 Disember 2026, Pusat Aktiviti Pelajar (PAP) UMPSA Kampus Pekan. Kategori U12 dan Open.">
 <title>Senarai peserta | KING PERAJA 2026</title>
-<link rel="stylesheet" href="style.css?v=16"><link rel="stylesheet" href="roster-capacity.css?v=20">
-<script src="data.js" defer></script><script src="script.js?v=16" defer></script><script src="peserta.js?v=20" defer></script>
+<link rel="stylesheet" href="style.css?v=16"><link rel="stylesheet" href="roster-capacity.css?v=24">
+<script src="data.js" defer></script><script src="script.js?v=16" defer></script><script src="peserta.js?v=20" defer></script><script src="roster-lookup.js?v=24" defer></script>
 </head>
 <body class="sub-page">
 <header class="header" id="top"><div class="navwrap">
@@ -21,6 +21,17 @@
 <button type="button" data-cat="s2" aria-pressed="false"><strong>U12 · SESI 2</strong><span>2.00 PETANG</span><span class="roster-registration" data-registration="s2">— / 128 PENYERTAAN</span><span class="capacity-track" aria-hidden="true"><span class="capacity-fill"></span></span><span class="roster-vacancy" data-vacancy="s2">— BAKI SLOT</span></button>
 <button type="button" data-cat="open" aria-pressed="false"><strong>OPEN</strong><span>8.00 MALAM</span><span class="roster-registration" data-registration="open">— / 128 PENYERTAAN</span><span class="capacity-track" aria-hidden="true"><span class="capacity-fill"></span></span><span class="roster-vacancy" data-vacancy="open">— BAKI SLOT</span></button>
 </div>
+<section class="code-lookup" aria-labelledby="codeLookupTitle">
+<h3 id="codeLookupTitle">SEMAK KOD PENYERTAAN</h3>
+<p>Masukkan alamat e-mel berdaftar untuk menyemak nama peserta dan kod pendaftaran.</p>
+<form id="codeLookupForm" class="code-lookup-form">
+<label for="codeEmail" class="sr-only">E-mel berdaftar</label>
+<input type="email" id="codeEmail" placeholder="ALAMAT E-MEL BERDAFTAR" required maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false">
+<button type="submit" id="codeLookupSubmit" class="button">CARI KOD</button>
+</form>
+<p class="code-lookup-note">Carian menggunakan padanan e-mel penuh dalam Google Sheets penganjur. E-mel tidak disenaraikan dalam hasil carian.</p>
+<div id="codeLookupResults" aria-live="polite" role="status" hidden></div>
+</section>
 <div class="roster-tools"><input type="search" id="rosterSearch" placeholder="CARI NAMA PESERTA..." aria-label="Cari nama peserta" autocomplete="off"><button type="button" id="rosterRefresh" class="button secondary small">MUAT SEMULA</button></div>
 <div class="roster-meta"><span id="rosterStatus" role="status">MEMUATKAN SENARAI PESERTA...</span><span id="rosterCount"></span></div>
 <div id="rosterResults" class="roster-results" aria-live="polite"></div>
