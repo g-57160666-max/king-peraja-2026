@@ -2,7 +2,8 @@
 .button.rules-shortcut{background:#ffda26;border:1px solid #ffe87b;color:#161400;gap:7px;box-shadow:0 0 14px #ffd50024;font-weight:900}
 .rules-shortcut:hover{background:#ffe867}
 .home-page .topic-card.topic-rules{border-color:#dbb84480}
-.home-page .topic-card.topic-rules h3,.home-page .topic-card.topic-rules .topic-action{color:#ffdf45}
+.home-page .topic-card.topic-rules h3{color:#ffdf45}
+.home-page .topic-card.topic-rules .topic-action{color:#000;background:#ffda26;border-color:#ffda26;}
 .rules-reminder{display:flex;align-items:center;justify-content:space-between;gap:10px 22px;flex-wrap:wrap;background:#342b10;border:1px solid #c9a43c;border-left:4px solid #ffda26;color:#fff1ab;padding:13px 16px;border-radius:7px;margin:0 0 16px;font-size:.9rem}
 .rules-reminder a{color:#ffe45d;text-decoration:underline;text-underline-offset:3px;font-weight:800}
 .schedule-slot small.report-time{color:#ffe66d;font-weight:800;margin-top:3px}

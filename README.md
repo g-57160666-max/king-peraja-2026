@@ -37,3 +37,16 @@ V30 — PERATURAN & NOTIS
 - Upload all extracted V30 update ZIP contents to the existing repository root, respecting the assets/notis/ path. No deletion of existing assets. Google Sheets, participant scripts, camera, Lucky Draw, and Challonge targets unchanged.
 
 V31: Refined Item 1 (attendance, stickers and participant numbers), Item 6 (recommended shoes) and organiser clarification note. Cumulative V30 update; upload extracted files to repository root.
+
+V32 — ARENA GALLERY (LOCAL DEMO)
+- Replaces homepage Photo Booth card and navigation entry with Arena Gallery. Photo Booth remains accessible at photobooth.html and through Gallery. Original camera/download code unchanged.
+- Local-only IndexedDB prototype: up to three JPEG/PNG/WebP pictures (10 MiB each) or one MP4 (30 MiB, 30 seconds); optional caption 200 characters; image compression budget 500 KiB and thumbnail budget 150 KiB; 12 items per page; manual video playback.
+- "Kongsi ke Arena Gallery (demo)" sends a local framed image draft to the gallery. Nothing is sent to a cloud service. This does NOT implement cross-user uploads, public moderation, or shared gallery; those require a configured storage and backend. Explicit demo notice remains visible.
+- V32 is cumulative from V31; upload extracted files to repository root to preview the local demo only. No organiser sheets changed.
+- Static QA: all local links valid; homepage adds 25 raw HTML bytes / 14 gzip bytes (same 9 initial resource references); gallery scripts/CSS not loaded by homepage. 9 validation unit tests and 4 image compression budget simulations using Sharp passed. Real browser/mobile loading times and IndexedDB/camera end-to-end were not tested because a working local browser was not available.
+
+V33 — FOTO BERBINGKAI SAHAJA
+- Arena Gallery accepts one official Photo Booth image and mandatory caption (1–200 characters). No unrestricted upload or video. Choose photo/camera and orientation in Photo Booth, then share from the completed frame preview. A new local demo database excludes prior unframed images and videos without deleting old data.
+- Rules & Notice card action has black text on yellow background. Styles/scripts cache version bumped. No new homepage assets.
+- Still a per-device demo; no cloud storage or shared public moderation. Validation is client-side, not a server security guarantee. Browser camera and IndexedDB end-to-end are untested. 12 validation unit cases passed; static checks passed.
+- Cumulative update from V32, extract into existing GitHub repository root. Preserve all existing assets and organiser data.
